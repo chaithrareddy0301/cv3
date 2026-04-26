@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nominate Yourself | CampusVote</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="mesh-bg"></div>
+
+<nav class="navbar" id="mainNav">
+  <div class="navbar-logo">CampusVote</div>
+  <div class="navbar-links">
+    <a href="{{ url_for('student_dashboard') }}">Back to Dashboard</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-messages">
+    {% for category, message in messages %}
+      <div class="flash-msg {{ category }}">{{ message }}</div>
+    {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main class="login-wrapper" style="padding-top:120px;">
+  <div class="glass-card login-card anim-zoom" style="max-width:600px;">
+    <h2 style="margin-bottom:8px;">Nominate Yourself</h2>
+    <p style="color:var(--text-muted); margin-bottom:24px;">Apply for <strong>{{ election.title }}</strong></p>
+    
+    <form method="POST" enctype="multipart/form-data">
+      
+      <div class="form-group">
+        <label>Select Position</label>
+        <select name="position" id="positionSelect" required>
+          <!-- Filled by JS -->
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Profile Picture (Optional)</label>
+        <input type="file" name="photo" accept="image/*">
+      </div>
+      
+      <div class="form-group">
+        <label>Your Manifesto</label>
+        <textarea name="manifesto" rows="4" placeholder="Why should people vote for you? What are your goals?" required></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label>Past Achievements (Optional)</label>
+        <textarea name="achievements" rows="3" placeholder="List any notable achievements, awards, or previous roles..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label>Upload Certificates (Optional)</label>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">You can select multiple files (PDF, PNG, JPG).</p>
+        <input type="file" name="certificates" accept=".pdf, .png, .jpg, .jpeg" multiple>
+      </div>
+      
+      <button type="submit" class="btn btn-primary btn-glow" style="width:100%;">Submit Nomination</button>
+    </form>
+  </div>
+</main>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const category = "{{ election.election_category }}";
+    const select = document.getElementById('positionSelect');
+    
+    const centralRoles = ['President', 'Vice President', 'Secretary', 'Treasurer', 'Joint Secretary'];
+    const classRoles = ['CR1', 'CR2'];
+    
+    const rolesToUse = category === 'central' ? centralRoles : classRoles;
+    
+    rolesToUse.forEach(role => {
+      const option = document.createElement('option');
+      option.value = role;
+      option.textContent = role;
+      select.appendChild(option);
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CampusVote – Secure, transparent, student-powered digital elections for your college.">
+  <title>CampusVote – Student Council Election System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="landing-bg"></div>
+<div class="landing-shapes">
+  <div class="shape circle1"></div>
+  <div class="shape circle2"></div>
+  <div class="shape wave1"></div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar landing-navbar" id="mainNav">
+  <a href="/" class="navbar-logo" style="color: #4c3d99;">🗳️ CampusVote</a>
+  <div class="navbar-links">
+    <a href="/">Home</a>
+    <a href="#">About</a>
+    <a href="#">Contact</a>
+    <a href="{{ url_for('login') }}" class="btn landing-btn-primary btn-sm">Login</a>
+  </div>
+</nav>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- Hero Section -->
+<header class="hero landing-hero">
+  <div class="hero-container">
+    <div class="hero-left anim-slide-left">
+      <h1>Vote for Future</h1>
+      <p>A modern, secure, and transparent election platform designed exclusively for students and faculty. Make your voice heard and shape tomorrow.</p>
+      
+      <div class="hero-cta">
+        {% if session.user_id %}
+        <a href="{{ url_for('student_dashboard') }}" class="btn landing-btn-primary">Go to Dashboard</a>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="btn landing-btn-primary">Login to Vote</a>
+        {% endif %}
+      </div>
+    </div>
+    
+    <div class="hero-right anim-slide-right-img">
+      <img src="{{ url_for('static', filename='images/hero_anim_1.png') }}" class="hero-floating-img" alt="Vote for Future">
+    </div>
+  </div>
+</header>
+
+<!-- Features Section -->
+<section class="landing-features">
+  <p class="features-eyebrow">Why CampusVote?</p>
+  <h2 class="features-title">Everything you need for a fair election</h2>
+  <div class="features-grid stagger">
+    <div class="feature-card reveal">
+      <div class="feature-icon">🔒</div>
+      <h3>Secure Voting</h3>
+      <p>Encrypted sessions ensure every vote is protected and completely tamper-proof.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📊</div>
+      <h3>Live Results</h3>
+      <p>Watch animated results update in real-time as votes are cast across the campus.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🎓</div>
+      <h3>Student Powered</h3>
+      <p>Built for students, by students — participate from any device, anywhere.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">⚡</div>
+      <h3>Instant Nominations</h3>
+      <p>Submit your candidacy with a manifesto and certificates in minutes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="landing-footer">
+  <p>🗳️ <strong>CampusVote</strong> — Empowering student democracy &nbsp;|&nbsp; &copy; 2026</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

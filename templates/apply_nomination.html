@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Apply for Nomination – CampusVote</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="mesh-bg"></div>
+
+<nav class="navbar" id="mainNav">
+  <a href="/" class="navbar-logo">🗳️ CampusVote</a>
+  <div class="navbar-links">
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline btn-sm">Dashboard</a>
+    <a href="{{ url_for('student_nominations') }}" class="btn btn-outline btn-sm">My Nominations</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-messages">
+    {% for category, message in messages %}
+      <div class="flash-msg {{ category }}">{{ message }}</div>
+    {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main class="login-wrapper" id="applyMain" style="padding-top:100px;" data-applied='{{ applied | tojson | safe }}'>
+  <div class="glass-card login-card anim-zoom" style="max-width:650px;">
+    <h2 style="margin-bottom:8px;">Self-Nomination Request</h2>
+    <p style="color:var(--text-muted); margin-bottom:24px;">Submit your candidacy for review by the admin.</p>
+    
+    <form method="POST" enctype="multipart/form-data">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="form-group">
+          <label>Full Name (Auto-filled)</label>
+          <input type="text" value="{{ session.username }}" readonly style="background: rgba(0,0,0,0.05);">
+        </div>
+        <div class="form-group">
+          <label>Roll Number (Auto-filled)</label>
+          <input type="text" value="{{ session.roll_number }}" readonly style="background: rgba(0,0,0,0.05);">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Select Election</label>
+        <select name="election_id" id="electionSelect" required onchange="updatePositions()">
+          <option value="" disabled selected>-- Choose an Election --</option>
+          {% for e in open_elections %}
+          <option value="{{ e.id }}" data-category="{{ e.election_category }}">{{ e.title }} ({{ e.election_category.capitalize() }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Select Position</label>
+        <select name="position" id="positionSelect" required disabled>
+          <option value="" disabled selected>-- Select an election first --</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Profile Picture (Optional)</label>
+        <input type="file" name="photo" accept="image/*">
+      </div>
+      
+      <div class="form-group">
+        <label>Your Manifesto / Vision</label>
+        <textarea name="manifesto" rows="4" placeholder="Why should students vote for you? What are your goals?" required></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label>Past Achievements (Optional)</label>
+        <textarea name="achievements" rows="3" placeholder="List any notable achievements, awards, or previous roles..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label>Upload Certificates / Proof (Optional)</label>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">You can select multiple files (PDF, PNG, JPG).</p>
+        <input type="file" name="certificates" accept=".pdf, .png, .jpg, .jpeg" multiple>
+      </div>
+      
+      <button type="submit" class="btn btn-primary btn-glow" style="width:100%; margin-top: 10px;">Submit Application</button>
+    </form>
+  </div>
+</main>
+
+<script>
+  const centralRoles = ['President', 'Vice President', 'Secretary', 'Treasurer', 'Joint Secretary'];
+  const classRoles = ['CR1', 'CR2'];
+
+  function updatePositions() {
+    const mainEl = document.getElementById('applyMain');
+    const applied = JSON.parse(mainEl.dataset.applied || '[]');
+    const electionSelect = document.getElementById('electionSelect');
+    const positionSelect = document.getElementById('positionSelect');
+    const selectedOption = electionSelect.options[electionSelect.selectedIndex];
+    
+    if (!selectedOption.value) return;
+
+    const category = selectedOption.getAttribute('data-category');
+    const electionId = parseInt(selectedOption.value);
+    const roles = category === 'central' ? centralRoles : classRoles;
+
+    positionSelect.innerHTML = '<option value="" disabled selected>-- Choose a Position --</option>';
+    positionSelect.disabled = false;
+
+    roles.forEach(role => {
+      const option = document.createElement('option');
+      option.value = role;
+      
+      // Check if already applied
+      const isAlreadyApplied = applied.some(a => a[0] === electionId && a[1] === role);
+      if (isAlreadyApplied) {
+        option.textContent = role + ' (Already Applied)';
+        option.disabled = true;
+      } else {
+        option.textContent = role;
+      }
+      
+      positionSelect.appendChild(option);
+    });
+  }
+</script>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

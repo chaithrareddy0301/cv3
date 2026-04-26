@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Login to CampusVote – Access your student or admin dashboard.">
+  <title>Login – CampusVote</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="mesh-bg"></div>
+<div class="wave-bg"></div>
+
+<nav class="navbar" id="mainNav">
+  <a href="/" class="navbar-logo">🗳️ CampusVote</a>
+  <div class="navbar-links">
+    <a href="/">Home</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<div class="login-wrapper">
+  <div class="glass-card login-card anim-zoom">
+    <h2 style="text-align:center; margin-bottom:8px; font-size:1.5rem;">Welcome Back</h2>
+    <p style="text-align:center; color:var(--text-muted); margin-bottom:24px; font-size:0.9rem;">Sign in to your account</p>
+
+    <!-- Quotes Section -->
+    <div class="quote-container anim-fade-up" style="animation-delay: 0.2s; height: auto; min-height: 60px; margin-bottom: 24px;">
+      <div class="quote-slide active">"The future of our campus starts with your vote."</div>
+      <div class="quote-slide">"Every election is determined by the people who show up."</div>
+      <div class="quote-slide">"Your voice matters. Vote today."</div>
+      <div class="quote-slide">"Voting is not just a right, it is a responsibility."</div>
+    </div>
+
+    <!-- Tab Toggle -->
+    <div class="tab-toggle">
+      <button class="tab-btn active" data-tab="student" onclick="switchTab('student')">Student Login</button>
+      <button class="tab-btn" data-tab="class_teacher" onclick="switchTab('class_teacher')">Class Teacher</button>
+      <button class="tab-btn" data-tab="admin" onclick="switchTab('admin')">Admin Login</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginFormFields">
+      <form method="POST" action="{{ url_for('login') }}">
+        <input type="hidden" name="login_type" id="loginType" value="student">
+
+        <div class="form-group">
+          <label id="rollLabel">Roll Number</label>
+          <input type="text" name="roll_number" placeholder="Enter your roll number" required id="loginRollInput">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Enter your password" required id="loginPasswordInput">
+        </div>
+
+        <div class="form-extras">
+          <label><input type="checkbox" id="rememberMe"> Remember me</label>
+          <a href="#" id="forgotPasswordLink">Forgot password?</a>
+        </div>
+
+        <div id="submitBtns" style="display:flex; gap:10px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;" id="loginSubmitBtn">Login</button>
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="showRegisterForm()" id="showRegisterBtn">Register</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerFormFields" style="display:none;">
+      <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+          <label>Roll Number</label>
+          <input type="text" name="roll_number" placeholder="Enter your roll number" required id="regRollInput">
+        </div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="username" placeholder="Enter your full name" required id="regNameInput">
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <input type="text" name="department" placeholder="e.g. Computer Science" id="regDeptInput">
+        </div>
+        <div class="form-group">
+          <label>Assigned Class</label>
+          <input type="text" name="assigned_class" placeholder="e.g. CSE-A, CSE-B" required id="regClassInput">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Create a password" required id="regPasswordInput">
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;" id="registerSubmitBtn">Register</button>
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="showRegisterForm()" id="backToLoginBtn">Back to Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
